@@ -1,0 +1,795 @@
+.sloth_wii--trigger {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  position: fixed;
+  bottom: 0.125em;
+  left: 0.25em;
+  font-size: 2em;
+  opacity: 0.25;
+  transition: opacity 200ms;
+  cursor: pointer;
+  z-index: 99999;
+  filter: none;
+  display: block;
+}
+/* Keep both floating buttons reachable when the original is enabled. */
+body:has(> .stwii--trigger) > .sloth_wii--trigger { left: 1.85em; }
+.sloth_wii--trigger[data-sloth_wii--badge-count]:not([data-sloth_wii--badge-count=""]):not([data-sloth_wii--badge-count="0"]):hover::after {
+  opacity: 1;
+}
+.sloth_wii--trigger[data-sloth_wii--badge-count]:not([data-sloth_wii--badge-count=""]):not([data-sloth_wii--badge-count="0"])::after {
+  content: attr(data-sloth_wii--badge-count);
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  font-size: calc(0.65 * var(--mainFontSize));
+  font-weight: bold;
+  font-family: var(--mainFontFamily);
+  color: white;
+  background: #ff0000;
+  line-height: 1;
+  padding: 0.25em;
+  border-radius: 50%;
+  /* Apply the aspect ratio to the padded badge in WebKit as well. */
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: max-content;
+  min-width: 1.5em;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 200ms;
+}
+.sloth_wii--trigger[data-sloth_wii--badge-count]:not([data-sloth_wii--badge-count=""]):not([data-sloth_wii--badge-count="0"]).sloth_wii--badge-in::after {
+  animation: sloth_wii--badge-popin 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.sloth_wii--trigger[data-sloth_wii--badge-count]:not([data-sloth_wii--badge-count=""]):not([data-sloth_wii--badge-count="0"]).sloth_wii--badge-out::after {
+  animation: sloth_wii--badge-popin 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) reverse;
+}
+.sloth_wii--trigger[data-sloth_wii--badge-count]:not([data-sloth_wii--badge-count=""]):not([data-sloth_wii--badge-count="0"]).sloth_wii--badge-bounce::after {
+  animation: sloth_wii--badge-bounce 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  animation-iteration-count: 2;
+}
+
+.sloth_wii--panel {
+  filter: none;
+  border: 1px solid var(--SmartThemeBorderColor, currentColor);
+  border-color: color-mix(in srgb, var(--SmartThemeBodyColor, currentColor) 34%, transparent);
+  z-index: 30000;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  border-radius: 10px;
+  aspect-ratio: unset;
+  padding: 0.5em;
+  display: none;
+  flex-direction: column;
+  width: max-content;
+  right: 3.5em;
+  top: 1em;
+  font-size: small;
+  max-width: min(480px, 80dvw) !important;
+  max-height: 70dvh !important;
+  background-color: var(--secondaryBg, var(--SmartThemeBlurTintColor));
+  position: fixed;
+  margin-bottom: -10px !important;
+}
+.sloth_wii--panel.sloth_wii--isActive {
+  display: flex;
+}
+.sloth_wii--token-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .3em .75em;
+  min-width: 0;
+  margin: .45em .15em 0;
+  padding: .55em .15em .15em;
+  border-top: 1px solid color-mix(in srgb, var(--SmartThemeBodyColor, currentColor) 25%, transparent);
+  font-size: .95em;
+  opacity: .85;
+}
+.sloth_wii--token-total-value {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.sloth_wii--list-panel {
+  width: 245px;
+  max-width: min(245px, calc(100dvw - 6px)) !important;
+  max-height: min(280px, calc(100dvh - 6px)) !important;
+  line-height: 1.4;
+}
+.sloth_wii--list-panel:not(:has(> *)) {
+  width: max-content;
+  overflow-wrap: anywhere;
+}
+.sloth_wii--list-panel > * {
+  flex-shrink: 0;
+}
+.sloth_wii--list-panel .sloth_wii--actionable > .sloth_wii--title {
+  white-space: normal;
+}
+.sloth_wii--world {
+  font-weight: 600;
+  padding: .45em .3em .25em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sloth_wii--world:not(:first-child) {
+  border-top: 1px solid color-mix(in srgb, var(--SmartThemeBodyColor, currentColor) 18%, transparent);
+  margin-top: .3em;
+}
+.sloth_wii--entry {
+  gap: .55em;
+  padding: .32em .45em .32em .8em;
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  opacity: .9;
+  border-radius: 5px;
+  transition: opacity 200ms;
+}
+.sloth_wii--entry > .sloth_wii--title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sloth_wii--entry > .sloth_wii--strategy,
+.sloth_wii--entry > .sloth_wii--sticky {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.sloth_wii--entry > :is(.sloth_wii--strategy,.sloth_wii--sticky):empty {
+  display: none;
+}
+.sloth_wii--entry:hover {
+  opacity: 1;
+}
+.sloth_wii--entry.sloth_wii--actionable:hover {
+  background: color-mix(in srgb, var(--SmartThemeBodyColor, currentColor) 8%, transparent);
+}
+.sloth_wii--entry.sloth_wii--actionable {
+  cursor: pointer;
+}
+.sloth_wii--entry.sloth_wii--actionable:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.sloth_wii--entry.sloth_wii--isBroken {
+  background-color: rgba(255, 0, 0, 0.5);
+}
+.sloth_wii--note .sloth_wii--strategy::before {
+  opacity: 0.5;
+}
+.sloth_wii--messages .sloth_wii--strategy {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sloth_wii--messages .sloth_wii--title {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  font-size: .72em;
+  width: 0;
+}
+.sloth_wii--messages .sloth_wii--title .sloth_wii--first,
+.sloth_wii--messages .sloth_wii--title .sloth_wii--last {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sloth_wii--messages .sloth_wii--title .sloth_wii--sep {
+  opacity: 0.75;
+  flex: 0 0 auto;
+  line-height: 0.125em;
+  padding-bottom: 0.6em;
+}
+.sloth_wii--config-panel {
+  width: 240px;
+  max-width: min(240px, 80dvw) !important;
+  padding: 7px;
+  gap: 0;
+}
+.sloth_wii--config-heading {
+  font-weight: 600;
+  line-height: 1.4;
+  flex: 0 0 auto;
+  padding: 2px 4px 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--SmartThemeBodyColor, currentColor) 22%, transparent);
+  overflow-wrap: anywhere;
+}
+.sloth_wii--configRow {
+  display: grid;
+  grid-template-columns: 1.15em minmax(0, 1fr) 28px;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 6px;
+  padding: 3px 4px;
+  min-height: 30px;
+  box-sizing: border-box;
+  border-radius: 5px;
+  cursor: pointer;
+  line-height: 1.35;
+}
+.sloth_wii--configRow > i {
+  grid-column: 1;
+  grid-row: 1;
+  opacity: .76;
+}
+.sloth_wii--configRow > div {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sloth_wii--configRow:hover {
+  background: color-mix(in srgb, var(--SmartThemeBodyColor, currentColor) 8%, transparent);
+}
+/* A scoped visual switch; the native checkbox still owns checked state,
+   label activation, focus, keyboard handling and the existing event paths. */
+.sloth_wii--configRow > input[type="checkbox"] {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  display: block;
+  position: relative;
+  width: 26px;
+  height: 16px;
+  border: 1px solid color-mix(in srgb, var(--SmartThemeBodyColor, currentColor) 55%, transparent);
+  border-radius: 12px;
+  padding: 0;
+  margin: 0;
+  background: color-mix(in srgb, var(--SmartThemeBodyColor, currentColor) 15%, transparent);
+  box-shadow: none;
+  outline: none;
+  filter: none;
+  transform: none;
+}
+.sloth_wii--configRow > input[type="checkbox"]::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  clip-path: none;
+  background: var(--SmartThemeBodyColor, currentColor);
+  box-shadow: none;
+  transform: none;
+  transition: transform 120ms ease-out;
+}
+.sloth_wii--configRow > input[type="checkbox"]:checked {
+  background: #648a77;
+  border-color: #648a77;
+}
+.sloth_wii--configRow > input[type="checkbox"]:checked::before {
+  background: #fff;
+  transform: translateX(10px);
+}
+.sloth_wii--configRow > input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--SmartThemeEmColor, currentColor);
+  outline-offset: 2px;
+}
+.sloth_wii--configRow > input[type="checkbox"]:disabled {
+  opacity: .5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sloth_wii--configRow > input[type="checkbox"]::before { transition: none; }
+}
+@keyframes sloth_wii--badge-popin {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  48% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  80% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+}
+@keyframes sloth_wii--badge-bounce {
+  0% {
+    opacity: 0.5;
+    transform: scale(1) translateY(0);
+  }
+  10% {
+    opacity: 1;
+    transform: scale(1.1) translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(0.95) translateY(-0.5em);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05) translateY(0);
+  }
+  57% {
+    opacity: 1;
+    transform: scale(1) translateY(-0.125em);
+  }
+  64% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  90% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0.5;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Popups use one fixed visual-viewport positioning path (no CSS anchor). */
+/* Shared chat-relative bounds; updated only while one of our modals is open. */
+.sloth_wii--reader-overlay, .popup.sloth_wii-report-popup {
+  --sloth_wii-inset-left: max(var(--sloth_wii-popup-left, 12px), env(safe-area-inset-left, 0px));
+  --sloth_wii-inset-right: max(var(--sloth_wii-popup-right, 12px), env(safe-area-inset-right, 0px));
+  --sloth_wii-inset-top: max(var(--sloth_wii-popup-top, 12px), env(safe-area-inset-top, 0px));
+  --sloth_wii-inset-bottom: max(var(--sloth_wii-popup-bottom, 12px), env(safe-area-inset-bottom, 0px));
+}
+/* Keep the native report popup and its controls. */
+.popup.sloth_wii-report-popup {
+  box-sizing: border-box;
+  position: fixed;
+  inset: var(--sloth_wii-inset-top) var(--sloth_wii-inset-right) var(--sloth_wii-inset-bottom) var(--sloth_wii-inset-left);
+  margin: auto;
+  width: min(560px, max(1px, calc(100% - var(--sloth_wii-inset-left) - var(--sloth_wii-inset-right)))) !important;
+  max-width: min(560px, max(1px, calc(100% - var(--sloth_wii-inset-left) - var(--sloth_wii-inset-right)))) !important;
+  min-width: 0;
+  height: fit-content;
+  max-height: min(86dvh, max(1px, calc(100% - var(--sloth_wii-inset-top) - var(--sloth_wii-inset-bottom))));
+  min-height: 0;
+}
+.popup.sloth_wii-report-popup .popup-body,
+.popup.sloth_wii-report-popup .popup-content {
+  min-width: 0;
+  min-height: 0;
+}
+.sloth_wii-report-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.sloth_wii-report-title {
+  font-weight: 600;
+  font-size: 1.08em;
+}
+.sloth_wii-report-summary {
+  opacity: 0.8;
+}
+.sloth_wii-report-pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--monospace-font, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
+}
+
+.sloth_wii-report-subtitle {
+  margin-top: 6px;
+  font-weight: 600;
+  font-size: .95em;
+  opacity: 0.9;
+}
+
+.sloth_wii-report-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.sloth_wii-report-table th,
+.sloth_wii-report-table td {
+  padding: 6px 7px;
+  border: 1px solid var(--SmartThemeBorderColor);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.sloth_wii-report-table th {
+  background-color: var(--SmartThemeBlurTintColor);
+  font-weight: 600;
+}
+
+.sloth_wii-report-table .sloth_wii-report-table-count {
+  width: 4em;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.sloth_wii-report-drawer {
+  margin: 0;
+  padding: 0;
+}
+
+.sloth_wii-report-drawer > summary {
+  cursor: pointer;
+  opacity: 0.9;
+}
+
+.sloth_wii-report-drawer[open] > summary {
+  opacity: 1;
+}
+
+.sloth_wii-report-drawer > ul {
+  margin: 6px 0 0;
+  padding-inline-start: 1.1em;
+  list-style: disc;
+}
+
+/* Minimal, read-only lore viewer respecting the active SillyTavern theme. */
+.sloth_wii--reader-overlay {
+  position: fixed; inset: 0; z-index: 250000;
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; border: 0; color: inherit;
+  align-items: center; justify-content: center;
+  box-sizing: border-box;
+  padding: var(--sloth_wii-inset-top) var(--sloth_wii-inset-right) var(--sloth_wii-inset-bottom) var(--sloth_wii-inset-left);
+  overflow: hidden;
+  background: rgba(0,0,0,.52);
+}
+.sloth_wii--reader-overlay[open] { display: flex; }
+.sloth_wii--reader-overlay::backdrop { background: transparent; }
+.sloth_wii--reader-dialog {
+  /* Live theme variables follow body scope; opening matches chat typography. */
+  font-family: var(--mainFontFamily, inherit);
+  font-size: var(--mainFontSize, inherit);
+  display: flex; flex-direction: column; gap: 12px;
+  box-sizing: border-box; width: min(560px, 100%); max-height: min(86dvh, 100%, 900px);
+  min-width: 0; min-height: 0; margin: 0; padding: 16px; overflow: hidden;
+  border: 1px solid var(--SmartThemeBorderColor, currentColor);
+  border-color: color-mix(in srgb, var(--SmartThemeBodyColor, currentColor) 38%, transparent);
+  border-radius: 12px;
+  background: var(--secondaryBg, var(--SmartThemeBlurTintColor));
+  color: var(--SmartThemeBodyColor, inherit);
+  box-shadow: 0 12px 40px rgba(0,0,0,.38);
+}
+.sloth_wii--reader-header {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  flex: 0 0 auto;
+}
+.sloth_wii--reader-activation {
+  flex: 0 0 auto;
+  min-width: 0;
+  margin-top: -6px;
+  font-size: .85em;
+  line-height: 1.4;
+  opacity: .82;
+  overflow-wrap: anywhere;
+}
+.sloth_wii--reader-activation:empty { display: none; }
+.sloth_wii--reader-title { font: inherit; min-width: 0; overflow-wrap: anywhere; }
+.sloth_wii--reader-close,
+.sloth_wii--reader-library {
+  flex: 0 0 32px; width: 32px; min-width: 32px; max-width: 32px;
+  height: 32px; margin: 0; padding: 0; display: inline-grid; place-items: center;
+  font-size: 24px; line-height: 1;
+  cursor: pointer; border: 1px solid var(--SmartThemeBorderColor, currentColor);
+  border-radius: 8px; background: var(--SmartThemeBlurTintColor, transparent); color: inherit;
+}
+.sloth_wii--reader-header .sloth_wii--reader-library {
+  margin-inline-start: auto;
+  font-size: 1em;
+}
+.sloth_wii--reader-activation.sloth_wii--reader-partial {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sloth_wii--reader-partial > span > span {
+  display: inline-block;
+}
+.sloth_wii--reader-switch {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 3px 8px;
+  border: 1px solid;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  max-width: 46%;
+  overflow-wrap: anywhere;
+}
+.sloth_wii--reader-body {
+  box-sizing: border-box; display: block; width: 100%; min-height: 0;
+  flex: 0 1 auto; height: auto; max-height: min(62dvh, 550px); margin: 0; padding: 12px;
+  white-space: normal; overflow-wrap: anywhere; overflow-y: auto;
+  cursor: default; caret-color: transparent;
+  border: 1px solid var(--SmartThemeBorderColor, currentColor);
+  /* SillyTavern's character-message fill, NOT the transparent chat container or border tint. */
+  border-radius: 8px;
+  background-color: var(--SmartThemeBotMesBlurTintColor, var(--SmartThemeBlurTintColor, transparent));
+  color: inherit;
+}
+/* Display decorated title and bracketed section labels in the reader only. */
+.sloth_wii--reader-body :is(h3,h4) {
+  font-family: inherit;
+  font-size: 1em;
+  line-height: inherit;
+  margin: .6em 0 .5em;
+  overflow-wrap: anywhere;
+}
+.sloth_wii--reader-body h3 {
+  padding: 0 0 .35em;
+  border-bottom: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor, currentColor) 45%, transparent);
+}
+.sloth_wii--reader-body h4 {
+  font-size: .95em;
+  color: var(--SmartThemeUnderlineColor, inherit);
+}
+/* Avoid theme-default list indentation consuming mobile reading width. */
+.sloth_wii--reader-body :is(ul,ol) {
+  margin-inline: 0 !important;
+  padding-inline-start: 1.25em !important;
+}
+.sloth_wii--reader-body li {
+  margin-inline: 0 !important;
+  padding-inline-start: 0 !important;
+}
+/* Reuse native .mes_text Markdown typography, including theme-specific rules.
+   Keep only scrolling/layout protections here; no forced font, size or weight. */
+.sloth_wii--reader-body :is(img,video,table) { max-width: 100%; }
+.sloth_wii--reader-body a { overflow-wrap: anywhere; }
+@media (max-width:600px) {
+  .sloth_wii--reader-dialog { padding: 12px; }
+}
+
+/* Separate Lore Insight dialog; scoped to its own UI. */
+.sloth_wii--insight-button {
+  display:flex; align-items:center; justify-content:center; gap:5px;
+  width:100%; min-height:30px; flex:0 0 auto; box-sizing:border-box; margin:4px 0 0;
+  padding:4px 8px; border:1px solid var(--SmartThemeBorderColor,currentColor);
+  border-radius:7px; color:inherit; cursor:pointer; font:inherit;
+  background:var(--SmartThemeBlurTintColor,transparent);
+}
+.sloth_wii--insight-button:focus-visible,.sloth_wii--insight-measure:focus-visible {
+  outline:2px solid var(--SmartThemeEmColor,currentColor);outline-offset:2px;
+}
+.sloth_wii--insight-dialog {gap:9px;}
+.sloth_wii--insight-header {align-items:center;cursor:default;touch-action:auto;}
+.sloth_wii--insight-title {margin:0;font-size:1.08em;font-weight:600;}
+.sloth_wii--insight-body {min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:10px;line-height:1.45;}
+.sloth_wii--insight-report {display:flex;flex-direction:column;gap:9px;}
+.sloth_wii--insight-note {margin:0;font-size:.8em;opacity:.8;line-height:1.45;}
+.sloth_wii--insight-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+.sloth_wii--insight-card,.sloth_wii--insight-section {
+  border:1px solid var(--SmartThemeBorderColor,currentColor);border-radius:8px;
+  padding:9px;min-width:0;background:var(--SmartThemeBlurTintColor,transparent);
+}
+.sloth_wii--insight-card {display:flex;flex-direction:column;gap:4px;}
+.sloth_wii--insight-card strong {font-size:1.2em;font-variant-numeric:tabular-nums;}
+.sloth_wii--insight-card small,.sloth_wii--insight-section small {opacity:.84;overflow-wrap:anywhere;min-width:0;}
+.sloth_wii--insight-section h4 {margin:0 0 7px;font-size:.95em;}
+.sloth_wii--insight-line {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,auto);gap:7px;align-items:baseline;padding:6px 0;}
+.sloth_wii--insight-line + .sloth_wii--insight-line,.sloth_wii--insight-entry + .sloth_wii--insight-entry {
+  border-top:1px solid color-mix(in srgb,var(--SmartThemeBorderColor,currentColor) 65%,transparent);
+}
+.sloth_wii--insight-line strong,.sloth_wii--insight-entry-tokens {font-variant-numeric:tabular-nums;font-size:.85em;text-align:right;}
+.sloth_wii--insight-entry {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:4px 8px;padding:8px 0;}
+.sloth_wii--insight-entry-copy {min-width:0;display:flex;flex-direction:column;gap:3px;}
+.sloth_wii--insight-entry-heading {min-width:0;display:flex;align-items:baseline;gap:5px;line-height:1.45;}
+.sloth_wii--insight-entry-name {min-width:0;overflow-wrap:anywhere;}
+.sloth_wii--insight-entry-meta {overflow-wrap:anywhere;line-height:1.4;}
+.sloth_wii--insight-entry-tokens {grid-column:2;grid-row:1;align-self:start;max-width:11em;overflow-wrap:anywhere;}
+.sloth_wii--insight-terms {display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;min-width:0;}
+.sloth_wii--insight-term {appearance:none;background:transparent;border:0;border-radius:3px;color:inherit;font:inherit;font-size:.8em;line-height:1.4;min-width:0;padding:3px 1px;text-align:left;white-space:normal;overflow-wrap:anywhere;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;}
+.sloth_wii--insight-term[aria-expanded=true] {color:var(--SmartThemeQuoteColor,var(--SmartThemeEmColor,currentColor));}
+.sloth_wii--insight-term:focus-visible {outline:2px solid var(--SmartThemeEmColor,currentColor);outline-offset:2px;}
+.sloth_wii--insight-reason-icon {flex-shrink:0;font-size:1em;padding:1px;text-decoration:none;}
+.sloth_wii--insight-term-help {margin:3px 0 0;padding:6px 8px;border-left:2px solid var(--SmartThemeEmColor,currentColor);font-size:.8em;line-height:1.45;overflow-wrap:anywhere;}
+.sloth_wii--insight-term-help[hidden] {display:none;}
+.sloth_wii--insight-measure {min-height:36px;width:100%;box-sizing:border-box;flex-shrink:0;}
+@media(max-width:600px){.sloth_wii--insight-line{gap:5px}}
+
+/* Request evidence and collapsible entry details, scoped to Lore Insight. */
+.sloth_wii--insight-source{align-self:flex-start;padding:4px 8px;border:1px solid var(--SmartThemeBorderColor,currentColor);border-radius:6px;font-size:.83em;font-weight:600;}
+.sloth_wii--insight-details>summary{cursor:pointer;font-size:.95em;font-weight:600;padding:5px 2px;line-height:1.4;overflow-wrap:anywhere;}
+.sloth_wii--insight-details[open]>summary{margin-bottom:7px;}
+.sloth_wii--insight-measure:disabled{opacity:.55;cursor:default;}
+
+/* Lore Insight: compact summary, theme-colored bars, separate evidence. */
+.sloth_wii--insight-card{gap:5px;}
+.sloth_wii--insight-card strong{font-size:1.5em;line-height:1.25;}
+.sloth_wii--insight-bar{width:100%;height:6px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--SmartThemeBodyColor,currentColor) 13%,transparent);}
+.sloth_wii--insight-bar-fill{height:100%;border-radius:inherit;background:var(--SmartThemeQuoteColor,var(--SmartThemeEmColor,currentColor));}
+.sloth_wii--insight-section>.sloth_wii--insight-bar{margin:1px 0 7px;}
+.sloth_wii--insight-status:empty{display:none;}
+.sloth_wii--insight-status{min-width:0;text-align:center;}
+.sloth_wii--insight-help{font-size:.82em;opacity:.83;min-width:0;}
+.sloth_wii--insight-help>summary{cursor:pointer;padding:2px 0;}
+.sloth_wii--insight-help>p{margin:6px 0 0;font-size:1em;line-height:1.45;}
+.sloth_wii--insight-entry:not(:has(>.sloth_wii--insight-entry-tokens)){grid-template-columns:minmax(0,1fr);}
+
+/* Keep information legible on narrow viewports without rebuilding the dialog. */
+@media (max-width:380px) {
+  .sloth_wii--insight-grid {grid-template-columns:1fr;}
+  .sloth_wii--insight-line {grid-template-columns:minmax(0,1fr) auto;}
+  .sloth_wii--insight-line strong {grid-column:1/-1;text-align:right;}
+  .sloth_wii--insight-entry-tokens {max-width:8em;}
+  .sloth_wii-report-table .sloth_wii-report-table-count {width:3.5em;}
+  .sloth_wii-report-table th,.sloth_wii-report-table td {padding:5px 4px;}
+}
+
+/* Compact mobile lore list only; the desktop list and other panels retain their layout. */
+@media (max-width: 600px) {
+  .sloth_wii--list-panel { line-height: 1.25; padding: .4em; }
+  .sloth_wii--list-panel .sloth_wii--world { padding: .35em .25em .2em; }
+  .sloth_wii--list-panel .sloth_wii--entry.sloth_wii--actionable {
+    gap: .35em; padding: .18em .25em .18em .15em;
+  }
+  .sloth_wii--list-panel .sloth_wii--actionable > .sloth_wii--strategy,
+  .sloth_wii--list-panel .sloth_wii--actionable > .sloth_wii--sticky {
+    font-size: .82em; line-height: 1.5;
+  }
+  .sloth_wii--list-panel .sloth_wii--actionable > .sloth_wii--title {
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .sloth_wii--list-panel .sloth_wii--title-meta {
+    display: block; font-size: .8em; line-height: 1.2; opacity: .78;
+  }
+  .sloth_wii--list-panel .sloth_wii--title-separator { display: none; }
+  .sloth_wii--list-panel .sloth_wii--title-name { display: block; }
+}
+
+
+/* Reuse the existing book button inside the optional Chat Top Bar. */
+#extensionTopBar .sloth_wii--trigger.sloth_wii--trigger-docked {
+    position: relative;
+    inset: auto !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    font-size: inherit;
+    opacity: .85;
+    z-index: auto;
+    touch-action: manipulation;
+}
+#extensionTopBar .sloth_wii--trigger.sloth_wii--trigger-docked::after {
+    bottom: -.32em;
+    right: -.35em;
+    font-size: .65em;
+}
+
+/* Docked lore list: an in-flow drawer immediately after Chat Top Bar,
+   like the Memory Books jobs panel. The floating list is unchanged. */
+.sloth_wii--list-panel.sloth_wii--list-docked {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    flex: 0 0 auto;
+    align-self: stretch;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100% !important;
+    max-height: min(40dvh, 420px) !important;
+    margin: 0 !important;
+    padding: .45em .65em;
+    border: 1px solid var(--SmartThemeBorderColor, currentColor);
+    border-radius: 0 0 10px 10px;
+    background-color: var(--SmartThemeBlurTintColor);
+    font-size: calc(var(--mainFontSize) * .9);
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Only the docked drawer uses compact, ordered callouts. */
+.sloth_wii--list-docked { gap: .35em; }
+.sloth_wii--list-docked > .sloth_wii--dock-header {
+    display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between;
+    gap:.2em .6em; min-width:0; padding:.1em .2em .2em;
+}
+.sloth_wii--list-docked > .sloth_wii--dock-header > strong {
+    font-size:.96em; font-weight:600; overflow-wrap:anywhere;
+}
+.sloth_wii--list-docked .sloth_wii--dock-header > .sloth_wii--token-total {
+    flex:0 1 auto; margin:0; padding:0; border:0; font-size:.84em;
+    margin-inline-start:auto; text-align:end;
+}
+.sloth_wii--list-docked > .sloth_wii--dock-lore-card,
+.sloth_wii--list-docked > :is(.sloth_wii--messages,.sloth_wii--note) {
+    min-width:0; box-sizing:border-box; border:0; border-radius:7px;
+    background:color-mix(in srgb,var(--SmartThemeBodyColor,currentColor) 7%,transparent);
+    padding:.3em .5em;
+}
+.sloth_wii--list-docked .sloth_wii--dock-lore-heading {
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline;
+    gap:.15em .6em; padding:.15em .1em .22em; font-size:.9em; font-weight:600;
+    border:0; margin:0;
+}
+.sloth_wii--list-docked .sloth_wii--dock-lore-heading > span:first-child {
+    min-width:0; overflow-wrap:anywhere;
+}
+.sloth_wii--list-docked .sloth_wii--dock-count {
+    flex:0 0 auto; font-weight:400; font-size:.87em; opacity:.82;
+    margin-inline-start:auto; font-variant-numeric:tabular-nums;
+}
+.sloth_wii--list-docked .sloth_wii--dock-lore-card > .sloth_wii--entry {
+    gap:.45em; padding:.15em .12em; line-height:1.35; min-width:0;
+}
+.sloth_wii--list-docked .sloth_wii--actionable > .sloth_wii--strategy {
+    font-size:.82em; line-height:1.5;
+}
+.sloth_wii--list-docked .sloth_wii--actionable > .sloth_wii--dock-dot {
+    flex:0 0 8px; width:8px; height:8px; border-radius:50%;
+    margin-block-start:calc(var(--mainFontSize,1rem) * .35);
+    font-size:0; line-height:0;
+}
+.sloth_wii--list-docked .sloth_wii--dock-dot-normal { background:#4aa66a; }
+.sloth_wii--list-docked .sloth_wii--dock-dot-constant { background:#4b88ce; }
+.sloth_wii--list-docked > .sloth_wii--messages {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.2em .5em;
+    align-items:baseline; opacity:1; line-height:1.35;
+}
+.sloth_wii--list-docked .sloth_wii--dock-message-label {
+    display:flex; align-items:center; gap:.35em; min-width:0;
+    font-size:.9em; font-weight:600; overflow-wrap:anywhere;
+}
+.sloth_wii--list-docked > .sloth_wii--messages > .sloth_wii--strategy {
+    font-size:.85em; opacity:.82; text-align:end;
+}
+.sloth_wii--list-docked > .sloth_wii--messages > .sloth_wii--title {
+    grid-column:1/-1; width:auto; min-width:0; font-size:.82em; opacity:.85;
+}
+.sloth_wii--list-docked > .sloth_wii--messages .sloth_wii--sep { line-height:1; padding:0; }
+.sloth_wii--list-docked > .sloth_wii--note {
+    gap:.4em; align-items:center; opacity:1; font-size:.9em; font-weight:600;
+}
+
+.sloth_wii--config-panel .sloth_wii--configRow[hidden],
+.sloth_wii--settings-drawer-content .sloth_wii--configRow[hidden] { display: none !important; }
+#sloth_wii-extension-settings { min-width: 0; }
+.sloth_wii--settings-drawer-content { box-sizing: border-box; min-width: 0; max-width: 100%; padding: 4px 0; }
+.sloth_wii--settings-drawer-content .sloth_wii--configRow { min-height: 34px; margin: 0; }
+.sloth_wii--settings-drawer-content button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.sloth_wii--trigger:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Keep native popup action labels readable in both light and dark themes. */
+.popup.sloth_wii-report-popup .popup-controls :is(.popup-button-ok,.popup-button-cancel,.popup-button-close) {
+    color: var(--SmartThemeBodyColor, inherit) !important;
+    background: color-mix(in srgb, var(--SmartThemeBodyColor,currentColor) 9%, var(--SmartThemeBlurTintColor,transparent)) !important;
+    border-color: color-mix(in srgb, var(--SmartThemeBodyColor,currentColor) 40%, var(--SmartThemeBorderColor,transparent)) !important;
+    text-shadow: none !important;
+}
+.popup.sloth_wii-report-popup .popup-controls :is(.popup-button-ok,.popup-button-cancel,.popup-button-close):not(:disabled) { opacity: 1; filter: none; }
+.popup.sloth_wii-report-popup .popup-controls :is(.popup-button-ok,.popup-button-cancel,.popup-button-close):is(:hover,:focus-visible):not(:disabled) {
+    background: color-mix(in srgb, var(--SmartThemeBodyColor,currentColor) 17%, var(--SmartThemeBlurTintColor,transparent)) !important;
+}
+.popup.sloth_wii-report-popup .popup-controls :is(.popup-button-ok,.popup-button-cancel,.popup-button-close) :is(i,span) { color: inherit !important; }
+
+.sloth_wii--reader-dialog :is(.sloth_wii--reader-close,.sloth_wii--reader-library,.sloth_wii--reader-switch) {
+    color: var(--SmartThemeBodyColor, inherit) !important;
+    border-color: color-mix(in srgb, var(--SmartThemeBodyColor,currentColor) 40%, var(--SmartThemeBorderColor,transparent));
+    background: color-mix(in srgb, var(--SmartThemeBodyColor,currentColor) 9%, var(--SmartThemeBlurTintColor,transparent));
+    opacity: 1; text-shadow: none;
+}
+.sloth_wii--reader-dialog :is(.sloth_wii--reader-close,.sloth_wii--reader-library,.sloth_wii--reader-switch):is(:hover,:focus-visible) {
+    background: color-mix(in srgb, var(--SmartThemeBodyColor,currentColor) 17%, var(--SmartThemeBlurTintColor,transparent));
+}

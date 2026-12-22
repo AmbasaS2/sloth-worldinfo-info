@@ -1,0 +1,424 @@
+.sloth_wii--trigger {
+    position: fixed;
+    bottom: 0.125em;
+    left: 0.25em;
+    font-size: 2em;
+    opacity: 0.25;
+    transition: opacity 200ms;
+    cursor: pointer;
+    z-index: 3010;
+    filter: none;
+    display: block;
+
+    &[data-sloth_wii--badge-count]:not([data-sloth_wii--badge-count=""]):not([data-sloth_wii--badge-count="0"]) {
+        &:hover::after { opacity: 1; }
+        &::after {
+            content: attr(data-sloth_wii--badge-count);
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            font-size: calc(0.65 * var(--mainFontSize));
+            font-weight: bold;
+            font-family: var(--mainFontFamily);
+            color: white;
+            background: #ff0000;
+            line-height: 1;
+            padding: 0.25em;
+            border-radius: 50%;
+            /* Apply the aspect ratio to the padded badge in WebKit as well. */
+            box-sizing: border-box;
+            display: grid;
+            place-items: center;
+            width: max-content;
+            min-width: 1.5em;
+            height: auto;
+            min-height: 0;
+            aspect-ratio: 1 / 1;
+            white-space: nowrap;
+            text-align: center;
+            pointer-events: none;
+            transition: opacity 200ms;
+        }
+        &.sloth_wii--badge-in::after {
+            animation: sloth_wii--badge-popin 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        &.sloth_wii--badge-out::after {
+            animation: sloth_wii--badge-popin 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) reverse;
+        }
+        &.sloth_wii--badge-bounce::after {
+            animation: sloth_wii--badge-bounce 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation-iteration-count: 2;
+        }
+    }
+}
+
+.sloth_wii--panel {
+    filter: none;
+    border: 1px solid var(--SmartThemeBorderColor, currentColor);
+    border-color: color-mix(in srgb, var(--SmartThemeBodyColor, currentColor) 34%, transparent);
+    z-index: 30000;
+    overflow: auto;
+    border-radius: 10px;
+    aspect-ratio: unset;
+    padding: 0.5em;
+    display: none;
+    flex-direction: column;
+    width: max-content;
+    right: 3.5em;
+    top: 1em;
+    font-size: small;
+    max-height: calc(100vh - 1em);
+    max-width: calc((100vw - var(--sheldWidth)) / 2 - 3.5em);
+    background-color: var(--secondaryBg, var(--SmartThemeBlurTintColor));
+    position: fixed;
+    margin-bottom: -2em;
+
+    &.sloth_wii--isActive {
+        display: flex;
+    }
+}
+
+
+.sloth_wii--world {
+    font-weight: bold;
+}
+.sloth_wii--entry {
+    gap: 0.5em;
+    padding-left: 1em;
+    display: flex;
+    align-items: center;
+    opacity: 0.75;
+    transition: 200ms;
+    &:hover {
+        opacity: 1;
+    }
+    &.sloth_wii--isBroken {
+        background-color: rgb(255 0 0 / 0.5);
+    }
+}
+.sloth_wii--note {
+    .sloth_wii--strategy {
+        &::before {
+            opacity: 0.5;
+        }
+    }
+}
+.sloth_wii--messages {
+    .sloth_wii--strategy {
+        position: relative;
+        &::after {
+            content: attr(data-sloth_wii--count);
+            font-family: var(--mainFontFamily);
+            position: absolute;
+            inset: 0;
+            text-shadow:
+                -1px -1px 1px black,
+                1px 1px 1px black,
+                -1px 1px 1px black,
+                1px -1px 1px black
+            ;
+            font-size: 0.75em;
+            padding-top: 0.25em;
+        }
+        &::before {
+            opacity: 0.5;
+        }
+    }
+    .sloth_wii--title {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        font-size: 0.5em;
+        width: 0;
+        .sloth_wii--first, .sloth_wii--last {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sloth_wii--sep {
+            opacity: 0.75;
+            flex: 0 0 auto;
+            line-height: 0.125em;
+            padding-bottom: 0.6em;
+        }
+    }
+
+}
+
+
+.sloth_wii--config-panel {
+  width: 240px;
+  max-width: min(240px, 80dvw) !important;
+  padding: 7px;
+  gap: 0;
+}
+.sloth_wii--config-heading {
+  font-weight: 600;
+  line-height: 1.4;
+  flex: 0 0 auto;
+  padding: 2px 4px 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--SmartThemeBodyColor, currentColor) 22%, transparent);
+  overflow-wrap: anywhere;
+}
+.sloth_wii--configRow {
+  display: grid;
+  grid-template-columns: 1.15em minmax(0, 1fr) 28px;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 6px;
+  padding: 3px 4px;
+  min-height: 30px;
+  box-sizing: border-box;
+  border-radius: 5px;
+  cursor: pointer;
+  line-height: 1.35;
+}
+.sloth_wii--configRow > i {
+  grid-column: 1;
+  grid-row: 1;
+  opacity: .76;
+}
+.sloth_wii--configRow > div {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sloth_wii--configRow:hover {
+  background: color-mix(in srgb, var(--SmartThemeBodyColor, currentColor) 8%, transparent);
+}
+/* A scoped visual switch; the native checkbox still owns checked state,
+   label activation, focus, keyboard handling and the existing event paths. */
+.sloth_wii--configRow > input[type="checkbox"] {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  display: block;
+  position: relative;
+  width: 26px;
+  height: 16px;
+  border: 1px solid color-mix(in srgb, var(--SmartThemeBodyColor, currentColor) 55%, transparent);
+  border-radius: 12px;
+  padding: 0;
+  margin: 0;
+  background: color-mix(in srgb, var(--SmartThemeBodyColor, currentColor) 15%, transparent);
+  box-shadow: none;
+  outline: none;
+  filter: none;
+  transform: none;
+}
+.sloth_wii--configRow > input[type="checkbox"]::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  clip-path: none;
+  background: var(--SmartThemeBodyColor, currentColor);
+  box-shadow: none;
+  transform: none;
+  transition: transform 120ms ease-out;
+}
+.sloth_wii--configRow > input[type="checkbox"]:checked {
+  background: #648a77;
+  border-color: #648a77;
+}
+.sloth_wii--configRow > input[type="checkbox"]:checked::before {
+  background: #fff;
+  transform: translateX(10px);
+}
+.sloth_wii--configRow > input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--SmartThemeEmColor, currentColor);
+  outline-offset: 2px;
+}
+.sloth_wii--configRow > input[type="checkbox"]:disabled {
+  opacity: .5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sloth_wii--configRow > input[type="checkbox"]::before { transition: none; }
+}
+
+.sloth_wii--insight-button {
+  display:flex; align-items:center; justify-content:center; gap:5px;
+  width:100%; min-height:30px; flex:0 0 auto; box-sizing:border-box; margin:4px 0 0;
+  padding:4px 8px; border:1px solid var(--SmartThemeBorderColor,currentColor);
+  border-radius:7px; color:inherit; cursor:pointer; font:inherit;
+  background:var(--SmartThemeBlurTintColor,transparent);
+}
+.sloth_wii--insight-button:focus-visible,.sloth_wii--insight-measure:focus-visible {
+  outline:2px solid var(--SmartThemeEmColor,currentColor);outline-offset:2px;
+}
+
+@keyframes sloth_wii--badge-popin {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+    48% {
+        transform: scale(1.2);
+        opacity: 1;
+    }
+    80% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 0.5;
+    }
+}
+@keyframes sloth_wii--badge-bounce {
+    0% {
+        opacity: 0.5;
+        transform: scale(1) translateY(0)
+    }
+    10% {
+        opacity: 1;
+        transform: scale(1.1, .9) translateY(0)
+    }
+    30% {
+        opacity: 1;
+        transform: scale(.9, 1.1) translateY(-.5em)
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.05, .95) translateY(0)
+    }
+    57% {
+        opacity: 1;
+        transform: scale(1) translateY(-.125em)
+    }
+    64% {
+        opacity: 1;
+        transform: scale(1) translateY(0)
+    }
+    90% {
+        opacity: 1;
+        transform: scale(1) translateY(0)
+    }
+    100% {
+        opacity: 0.5;
+        transform: scale(1) translateY(0)
+    }
+}
+
+
+/* Reuse the existing book button inside the optional Chat Top Bar. */
+#extensionTopBar .sloth_wii--trigger.sloth_wii--trigger-docked {
+    position: relative;
+    inset: auto !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    font-size: inherit;
+    opacity: .85;
+    z-index: auto;
+    touch-action: manipulation;
+}
+#extensionTopBar .sloth_wii--trigger.sloth_wii--trigger-docked::after {
+    bottom: -.32em;
+    right: -.35em;
+    font-size: .65em;
+}
+
+/* Docked lore list: an in-flow drawer immediately after Chat Top Bar,
+   like the Memory Books jobs panel. The floating list is unchanged. */
+.sloth_wii--list-panel.sloth_wii--list-docked {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    flex: 0 0 auto;
+    align-self: stretch;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100% !important;
+    max-height: min(40dvh, 420px) !important;
+    margin: 0 !important;
+    padding: .45em .65em;
+    border: 1px solid var(--SmartThemeBorderColor, currentColor);
+    border-radius: 0 0 10px 10px;
+    background-color: var(--SmartThemeBlurTintColor);
+    font-size: calc(var(--mainFontSize) * .9);
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Only the docked drawer uses compact, ordered callouts. */
+.sloth_wii--list-docked { gap: .35em; }
+.sloth_wii--list-docked > .sloth_wii--dock-header {
+    display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between;
+    gap:.2em .6em; min-width:0; padding:.1em .2em .2em;
+}
+.sloth_wii--list-docked > .sloth_wii--dock-header > strong {
+    font-size:.96em; font-weight:600; overflow-wrap:anywhere;
+}
+.sloth_wii--list-docked .sloth_wii--dock-header > .sloth_wii--token-total {
+    flex:0 1 auto; margin:0; padding:0; border:0; font-size:.84em;
+    margin-inline-start:auto; text-align:end;
+}
+.sloth_wii--list-docked > .sloth_wii--dock-lore-card,
+.sloth_wii--list-docked > :is(.sloth_wii--messages,.sloth_wii--note) {
+    min-width:0; box-sizing:border-box; border:0; border-radius:7px;
+    background:color-mix(in srgb,var(--SmartThemeBodyColor,currentColor) 7%,transparent);
+    padding:.3em .5em;
+}
+.sloth_wii--list-docked .sloth_wii--dock-lore-heading {
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline;
+    gap:.15em .6em; padding:.15em .1em .22em; font-size:.9em; font-weight:600;
+    border:0; margin:0;
+}
+.sloth_wii--list-docked .sloth_wii--dock-lore-heading > span:first-child {
+    min-width:0; overflow-wrap:anywhere;
+}
+.sloth_wii--list-docked .sloth_wii--dock-count {
+    flex:0 0 auto; font-weight:400; font-size:.87em; opacity:.82;
+    margin-inline-start:auto; font-variant-numeric:tabular-nums;
+}
+.sloth_wii--list-docked .sloth_wii--dock-lore-card > .sloth_wii--entry {
+    gap:.45em; padding:.15em .12em; line-height:1.35; min-width:0;
+}
+.sloth_wii--list-docked .sloth_wii--actionable > .sloth_wii--strategy {
+    font-size:.82em; line-height:1.5;
+}
+.sloth_wii--list-docked .sloth_wii--actionable > .sloth_wii--dock-dot {
+    flex:0 0 8px; width:8px; height:8px; border-radius:50%;
+    margin-block-start:calc(var(--mainFontSize,1rem) * .35);
+    font-size:0; line-height:0;
+}
+.sloth_wii--list-docked .sloth_wii--dock-dot-normal { background:#4aa66a; }
+.sloth_wii--list-docked .sloth_wii--dock-dot-constant { background:#4b88ce; }
+.sloth_wii--list-docked > .sloth_wii--messages {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.2em .5em;
+    align-items:baseline; opacity:1; line-height:1.35;
+}
+.sloth_wii--list-docked .sloth_wii--dock-message-label {
+    display:flex; align-items:center; gap:.35em; min-width:0;
+    font-size:.9em; font-weight:600; overflow-wrap:anywhere;
+}
+.sloth_wii--list-docked > .sloth_wii--messages > .sloth_wii--strategy {
+    font-size:.85em; opacity:.82; text-align:end;
+}
+.sloth_wii--list-docked > .sloth_wii--messages > .sloth_wii--title {
+    grid-column:1/-1; width:auto; min-width:0; font-size:.82em; opacity:.85;
+}
+.sloth_wii--list-docked > .sloth_wii--messages .sloth_wii--sep { line-height:1; padding:0; }
+.sloth_wii--list-docked > .sloth_wii--note {
+    gap:.4em; align-items:center; opacity:1; font-size:.9em; font-weight:600;
+}
+
+.sloth_wii--config-panel .sloth_wii--configRow[hidden],
+.sloth_wii--settings-drawer-content .sloth_wii--configRow[hidden] { display: none !important; }
+#sloth_wii-extension-settings { min-width: 0; }
+.sloth_wii--settings-drawer-content { box-sizing: border-box; min-width: 0; max-width: 100%; padding: 4px 0; }
+.sloth_wii--settings-drawer-content .sloth_wii--configRow { min-height: 34px; margin: 0; }
+.sloth_wii--settings-drawer-content button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.sloth_wii--trigger:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+body:has(> .stwii--trigger) > .sloth_wii--trigger { left: 1.85em; }
