@@ -69,3 +69,5 @@ Thank you to both upstream authors for the floating book, activation list, and k
 [AGPL-3.0 License](./LICENSE) | [Development and verification notes](docs/lore-insight-v1.md)
 
 Copyright © 2026 AmbasaS2.
+
+**Settings migration:** Remove only legacy extension settings whose live and saved copies match exactly; leave differing or unverified values intact. Keep the legacy key whenever the upstream extension is installed or its absence cannot be verified.
