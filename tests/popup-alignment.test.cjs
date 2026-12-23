@@ -95,7 +95,7 @@ test('numbered date titles split for display without losing any original charact
     } } });
     vm.runInContext(extract('function renderListTitle(', 'function displayWiBody('), ctx);
     const render = label => {
-        const title = { textContent: '', children: [], append(child) { this.children.push(child); } };
+        const title = { textContent: '', children: [], replaceChildren(){ this.children=[]; }, append(child) { this.children.push(child); } };
         ctx.renderListTitle(title, label);
         return title;
     };
@@ -109,6 +109,9 @@ test('numbered date titles split for display without losing any original charact
         assert.deepEqual(title.children.map(x => x.className),
             ['sloth_wii--title-meta', 'sloth_wii--title-separator', 'sloth_wii--title-name']);
         assert.equal(title.children.map(x => x.textContent).join(''), label);
+        ctx.renderListTitle(title, label+' updated');
+        assert.equal(title.children.length,3);
+        assert.equal(title.children.map(x=>x.textContent).join(''),label+' updated');
     }
     for (const label of ['LT 08 | 행사장 안내', '핵심 기억', 'Other | title', '038 - 2032/10/16 | ', '<literal>']) {
         const title = render(label);
@@ -151,7 +154,7 @@ function gestureHarness(drag = false) {
         setTriggerPosition(left, top) { rect = { left, top }; moved.push([left, top]); },
         saveSettingsDebounced() { saved++; },
         ensurePanelsVisible() {},
-        releaseListTitleSession() {},
+        setListPanelOpen(open) { assert.equal(open,false); },
         requestAnimationFrame(fn) { fn(); },
         setTimeout(fn, delay) { const id = ++nextTimer; timers.set(id, { fn, delay }); return id; },
         clearTimeout(id) { timers.delete(id); },

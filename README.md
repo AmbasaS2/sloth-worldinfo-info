@@ -27,6 +27,9 @@ https://github.com/AmbasaS2/sloth-worldinfo-info
 
 Tap the book button after an RP reply. Right-click it (long-press on mobile) for settings and Lore Insight, or open **Extensions → World Info Info (Sloth)** for the same settings and book position reset.
 
+- **Split date and title** (off): numbered date titles stay on one line by default; enable to display the date above the title.
+- **Close when clicking outside** (on): closes the injected lore list (floating or docked) and book settings when you tap outside, without closing the lore detail reader.
+
 <a id="korean"></a>
 
 # 📚 게으름뱅이 월드인포인포
@@ -57,6 +60,9 @@ https://github.com/AmbasaS2/sloth-worldinfo-info
 > 월드인포인포 (Sloth)는 별도의 내부 식별자를 사용하므로 원작 확장과 함께 설치할 수 있습니다. 이 확장의 이전 설치본을 교체할 때는 설정을 백업하고 해당 설치본만 삭제한 뒤 위 주소로 재설치하세요.
 
 RP 답변 후 책 버튼을 누르세요. 우클릭(모바일은 길게 누르기)하면 설정과 로어 인사이트를 열 수 있습니다. **확장 설정 → World Info Info (Sloth)**에서도 동일한 설정과 책 버튼 위치 초기화를 사용할 수 있습니다.
+
+- **날짜와 제목 분리** (기본 꺼짐): 번호와 날짜가 있는 제목을 기본 한 줄로 표시하며, 켜면 날짜를 제목 위에 표시합니다.
+- **바깥을 누르면 닫기** (기본 켜짐): 플로팅 및 챗탑바 주입 목록과 설정 메뉴만 바깥을 누르면 닫힙니다. 로어 상세 열람창은 영향을 받지 않습니다.
 
 ## Credits & License / 원작 및 라이선스
 

@@ -195,6 +195,10 @@ const WI_UI_EN = {
     "settings.messages.hint": "Show the chat messages between injected lore entries when grouping is off and injection order is on.",
     "settings.tokens.label": "Show injected lore token total",
     "settings.tokens.hint": "Optional estimate when you open the list. No token counting during generation.",
+    "settings.splitDateTitle.label": "Split date and title",
+    "settings.splitDateTitle.hint": "Show numbered date prefixes above their titles in the injected lore list. Off: one line with the full title available in the reader.",
+    "settings.closeOutside.label": "Close when clicking outside",
+    "settings.closeOutside.hint": "Close the injected lore list or book settings when tapping outside. Does not close the lore entry reader.",
     "settings.original.label": "View original text",
     "settings.original.hint": "Show original lore titles and text in WorldInfo Info instead of saved translations. Does not change the Lorebook Library.",
     "settings.library.label": "Link Lorebook Library",
@@ -496,12 +500,13 @@ function displayWiTitle(entry, snapshot = null) {
 
 function renderListTitle(title, label) {
     // Only split a recognizable numbered date prefix. Keep the original title
-    // intact for sorting, tooltips, desktop display and lore reading.
+    // intact for sorting, tooltips and lore reading.
     const parts = /^(\s*\d+\s*[-–—]\s*\d{4}[-/.]\d{1,2}[-/.]\d{1,2}(?:\s*[-–—~〜]\s*(?:(?:\d{4}[-/.])?\d{1,2}[-/.])?\d{1,2})?)(\s*[|｜]\s*)(\S[\s\S]*)$/u.exec(label);
     if (!parts) {
         title.textContent = label;
         return;
     }
+    title.replaceChildren();
     for (const [className, text] of [
         ['sloth_wii--title-meta', parts[1]],
         ['sloth_wii--title-separator', parts[2]],
@@ -1092,12 +1097,11 @@ const init = ()=>{
         // extension-controlled drag mode or introducing an observer.
         trigger.addEventListener('dragstart', event => event.preventDefault());
         trigger.addEventListener('click', ()=>{
-            const opened = panel.classList.toggle('sloth_wii--isActive');
+            const opened = setListPanelOpen(!panel.classList.contains('sloth_wii--isActive'));
             if (opened) setConfigPanelOpen(false);
             // The latest scan is already captured; build the detail DOM only
             // when it is opened. Title reads never gate positioning.
-            if (!opened) releaseListTitleSession();
-            else if (!panelNeedsRender) refreshListTitles();
+            if (opened && !panelNeedsRender) refreshListTitles();
             if (opened && panelNeedsRender) updatePanel(currentEntryList);
             requestAnimationFrame(ensurePanelsVisible);
             if (opened) scheduleTokenSummary();
@@ -1107,8 +1111,7 @@ const init = ()=>{
             clearTimeout(longPressTimer);
             if (Date.now() - lastLongPressMenuAt < 900) return;
             if (setConfigPanelOpen(!configPanel.classList.contains('sloth_wii--isActive'))) {
-                panel.classList.remove('sloth_wii--isActive');
-                releaseListTitleSession();
+                setListPanelOpen(false);
             }
             requestAnimationFrame(ensurePanelsVisible);
         });
@@ -1116,6 +1119,7 @@ const init = ()=>{
     }
     const panel = document.createElement('div'); {
         panel.classList.add('sloth_wii--panel', 'sloth_wii--list-panel');
+        panel.classList.toggle('sloth_wii--split-date-title', extension_settings.sloth_wii?.splitDateTitle === true);
         panel.textContent = '?';
         document.body.append(panel);
     }
@@ -1225,6 +1229,35 @@ const init = ()=>{
             tokenRow.append(cb, lbl);
             decorateSetting(tokenRow, 'fa-calculator');
             configPanel.append(tokenRow);
+        }
+        // Presentation and dismissal options share the native drawer's existing
+        // mirrored checkbox path. Neither requires rendering or scanning lore.
+        for (const [key, defaultValue, icon] of [
+            ['splitDateTitle', false, 'fa-calendar-days'],
+            ['closeOutside', true, 'fa-arrow-pointer'],
+        ]) {
+            const row = document.createElement('label');
+            row.classList.add('sloth_wii--configRow');
+            row.title = wiT('settings.' + key + '.hint');
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = extension_settings.sloth_wii?.[key] ?? defaultValue;
+            cb.addEventListener('change', () => {
+                if (!extension_settings.sloth_wii) extension_settings.sloth_wii = {};
+                extension_settings.sloth_wii[key] = cb.checked;
+                if (key === 'splitDateTitle') {
+                    panel.classList.toggle('sloth_wii--split-date-title', cb.checked);
+                    if (panel.classList.contains('sloth_wii--isActive')) requestAnimationFrame(ensurePanelsVisible);
+                } else {
+                    syncOutsideDismissal();
+                }
+                saveSettingsDebounced();
+            });
+            const lbl = document.createElement('div');
+            lbl.textContent = wiT('settings.' + key + '.label');
+            row.append(cb, lbl);
+            decorateSetting(row, icon);
+            configPanel.append(row);
         }
         // Display preference only. Reuse the existing list, never rescan lore.
         const originalRow = document.createElement('label'); {
@@ -1343,22 +1376,33 @@ const init = ()=>{
         sloth_wii.trigger = trigger; sloth_wii.panel = panel; sloth_wii.configPanel = configPanel;
     }
 
-    // Listen for outside taps only for the lifetime of the open settings menu.
-    // Do not consume the underlying interaction or interfere with the list.
-    function onConfigOutsidePointer(event) {
-        if (configPanel.contains(event.target) || trigger.contains(event.target)) return;
+    // A single capture-phase click listener exists only while one of the two
+    // book panels is open and dismissal is enabled. Use click, not pointerdown:
+    // collapsing the in-flow docked list before pointerup can move the target.
+    let outsideDismissalAttached = false;
+    function onOutsideClick(event) {
+        if (trigger.contains(event.target) || panel.contains(event.target) || configPanel.contains(event.target)
+            || currentLoreViewer?.overlay.contains(event.target)) return;
+        setListPanelOpen(false);
         setConfigPanelOpen(false);
     }
+    function syncOutsideDismissal() {
+        const wanted = extension_settings.sloth_wii?.closeOutside !== false &&
+            (panel.classList.contains('sloth_wii--isActive') || configPanel.classList.contains('sloth_wii--isActive'));
+        if (wanted === outsideDismissalAttached) return;
+        outsideDismissalAttached = wanted;
+        if (wanted) document.addEventListener('click', onOutsideClick, true);
+        else document.removeEventListener('click', onOutsideClick, true);
+    }
+    function setListPanelOpen(open) {
+        panel.classList.toggle('sloth_wii--isActive', open);
+        if (!open) releaseListTitleSession();
+        syncOutsideDismissal();
+        return open;
+    }
     function setConfigPanelOpen(open) {
-        const active = configPanel.classList.contains('sloth_wii--isActive');
-        if (open === active) return active;
-        if (open) {
-            configPanel.classList.add('sloth_wii--isActive');
-            document.addEventListener('pointerdown', onConfigOutsidePointer, true);
-        } else {
-            configPanel.classList.remove('sloth_wii--isActive');
-            document.removeEventListener('pointerdown', onConfigOutsidePointer, true);
-        }
+        configPanel.classList.toggle('sloth_wii--isActive', open);
+        syncOutsideDismissal();
         return open;
     }
 
@@ -1532,8 +1576,7 @@ const init = ()=>{
             trigger.style.touchAction = '';
             try { trigger.releasePointerCapture?.(longPressPointerId); } catch {}
             // A long press opens settings rather than also toggling the entry list.
-            panel.classList.remove('sloth_wii--isActive');
-            releaseListTitleSession();
+            setListPanelOpen(false);
             setConfigPanelOpen(true);
             requestAnimationFrame(ensurePanelsVisible);
         }, 550);
@@ -1674,8 +1717,7 @@ const init = ()=>{
             ||panel.parentElement!==listTarget||panel.classList.contains('sloth_wii--list-docked')!==docked;
         if(!changed)return;
         setConfigPanelOpen(false);
-        panel.classList.remove('sloth_wii--isActive');
-        releaseListTitleSession();
+        setListPanelOpen(false);
         // The next open uses the appropriate layout, without a hidden redraw.
         if(currentEntryList.length)panelNeedsRender=true;
         cancelGesture();
@@ -3359,6 +3401,7 @@ window.sloth_wii.destroy = function() {
     closeLoreViewer();
     releaseWorldInfoConsoleCapture();
     releasePromptTrace();noteBeforeScan=null;
+    setListPanelOpen(false);
     setConfigPanelOpen(false);
     // Release an active gesture and its timers before removing the trigger.
     settingsDrawer?.dispose();
@@ -4143,6 +4186,28 @@ function openQuickGuide() {
           "body": [
             "챗탑바를 사용한다면 책 버튼을 상단에 표시하도록 선택할 수 있습니다.",
             "If you use the chat top bar, place the book button there."
+          ]
+        },
+        {
+          "icon": "calendar-days",
+          "label": [
+            "날짜와 제목 분리",
+            "Split date and title"
+          ],
+          "body": [
+            "기본은 한 줄입니다. 켜면 번호와 날짜를 제목 위에 표시합니다. 원문 제목은 변경하지 않습니다.",
+            "One line by default. Enable to put the number and date above the title. The saved title is unchanged."
+          ]
+        },
+        {
+          "icon": "circle-info",
+          "label": [
+            "바깥을 누르면 닫기",
+            "Close when clicking outside"
+          ],
+          "body": [
+            "기본으로 켜져 있습니다. 플로팅 및 챗탑바 주입 목록과 설정 메뉴만 닫히며, 로어 상세 열람창은 영향을 받지 않습니다.",
+            "On by default. Closes only the floating or docked injection list and book settings, not the lore entry reader."
           ]
         },
         {

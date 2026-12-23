@@ -69,14 +69,14 @@ function harness(withDebug = false) {
         return el;
     };
     const config = doc.createElement('div');
-    const state = Array.from({length: 8}, (_, i) => i % 2 === 0), saves = Array(8).fill(0);
+    const state = Array.from({length: 10}, (_, i) => i % 2 === 0), saves = Array(10).fill(0);
     const rows = state.map((value, i) => {
         const row = doc.createElement('label'); row.className = 'sloth_wii--configRow';
         const input = doc.createElement('input'); input.type = 'checkbox'; input.checked = value;
         input.addEventListener(i % 2 ? 'change' : 'click', () => { state[i] = input.checked; saves[i]++; });
         row.append(input); config.append(row); return row;
     });
-    const [dock, drag] = rows.slice(6);
+    const [dock, drag] = rows.slice(8);
     dock.hidden = true;
     let actions = 0, reset = 0, debug = 0;
     const action = doc.createElement('button'); action.addEventListener('click', () => actions++); config.append(action);
@@ -104,12 +104,12 @@ test('native drawer mounts once, waits for actual access and supports a late fal
     assert.equal(content.children.length, 0);
     assert.equal(h.doc.clones, 0);
     header.click();
-    assert.equal(content.children.length, 10);
+    assert.equal(content.children.length, 12);
     const count = h.doc.clones;
     header.click(); header.click();
     assert.equal(h.doc.clones, count);
-    assert.equal(content.children.length, 10);
-    assert.deepEqual(h.saves, Array(8).fill(0));
+    assert.equal(content.children.length, 12);
+    assert.deepEqual(h.saves, Array(10).fill(0));
 });
 test('each checkbox reuses original click/change path exactly once and stays synchronized both ways', () => {
     const h = harness(), host = h.host('extensions_settings');
@@ -118,7 +118,7 @@ test('each checkbox reuses original click/change path exactly once and stays syn
     // Change a setting before access; the first expansion must read its live value.
     h.rows[0].children[0].click();
     header.click();
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 10; i++) {
         const original = h.rows[i].children[0], mirror = content.children[i].children[0];
         assert.equal(mirror.checked, original.checked);
         const before = h.saves[i];
@@ -129,9 +129,9 @@ test('each checkbox reuses original click/change path exactly once and stays syn
         assert.equal(h.saves[i], before + 2);
         assert.equal(mirror.checked, original.checked);
     }
-    assert.equal(h.doc.clones, 17);
-    content.children[8].click();
-    content.children[9].click();
+    assert.equal(h.doc.clones, 21);
+    content.children[10].click();
+    content.children[11].click();
     assert.equal(h.actions(), 1);
     assert.equal(h.resets(), 1);
 });
@@ -142,17 +142,17 @@ test('conditional rows reflect actual top bar availability without rebuilding; t
     h.drawer.syncVisibility();
     assert.equal(h.doc.clones, 0);
     header.click();
-    assert.equal(content.children[6].hidden, true);
-    assert.equal(content.children[7].hidden, false);
+    assert.equal(content.children[8].hidden, true);
+    assert.equal(content.children[9].hidden, false);
     h.dock.hidden = false; h.drag.hidden = true;
     const before = h.doc.clones;
     h.drawer.syncVisibility(); h.drawer.syncVisibility();
-    assert.equal(content.children[6].hidden, false);
-    assert.equal(content.children[7].hidden, true);
+    assert.equal(content.children[8].hidden, false);
+    assert.equal(content.children[9].hidden, true);
     assert.equal(h.doc.clones, before);
     h.drawer.dispose();
     assert.equal(host.children.length, 0);
-    for (const row of h.rows) assert.equal(row.children[0].listeners.get('change')?.size, row === h.rows[1] || row === h.rows[3] || row === h.rows[5] || row === h.rows[7] ? 1 : 0);
+    for (const row of h.rows) assert.equal(row.children[0].listeners.get('change')?.size, row === h.rows[1] || row === h.rows[3] || row === h.rows[5] || row === h.rows[7] || row === h.rows[9] ? 1 : 0);
 });
 test('drawer uses native layout, no timer, observer, tokenizer, chat or network work', () => {
     assert.doesNotMatch(helper, /setInterval|setTimeout|requestAnimationFrame|MutationObserver|ResizeObserver|fetch\(|loadWorldInfo|getTokenCount|updatePanel|addEventListener\('pointer/);
@@ -168,12 +168,12 @@ test('drawer keeps the official English title and puts the debug log last after 
     const [header, content] = host.children[0].children;
     assert.equal(header.children[0].textContent, 'WorldInfo Info (Sloth)');
     header.click();
-    assert.equal(content.children.length, 11);
-    content.children[8].click();
-    content.children[9].click();
+    assert.equal(content.children.length, 13);
+    content.children[10].click();
+    content.children[11].click();
     assert.equal(h.actions(), 1);
     assert.equal(h.resets(), 1);
     assert.equal(h.debugs(), 0);
-    content.children[10].click();
+    content.children[12].click();
     assert.equal(h.debugs(), 1);
 });

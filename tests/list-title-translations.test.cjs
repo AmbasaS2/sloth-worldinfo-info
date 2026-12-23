@@ -205,7 +205,7 @@ test('switching to original mode aborts pending translation reads and rejects la
 });
 test('reader suppresses provisional original title when Manager is active; lifecycle clears list session',()=>{
     assert.match(source,/if \(showOriginalLore\(\) \|\| !\(extension_settings\['sloth_lm'\] \|\| window\.__sloth_lmActive\)\) \{\s*title\.textContent=displayWiTitle\(entry\);/);
-    assert.match(source,/if \(!opened\) releaseListTitleSession\(\)/);
+    assert.match(source,/function setListPanelOpen\(open\) \{[\s\S]*?if \(!open\) releaseListTitleSession\(\)/);
     assert.match(source,/function renderGenerationEntries\(list\)[\s\S]*else \{ clearListTitles\(\);/);
     assert.match(source,/const onChatChanged = \(\) => \{[\s\S]*clearListTitles\(\);/);
     assert.match(source,/window\.sloth_wii\.destroy = function\(\) \{\s*clearListTitles\(\);/);

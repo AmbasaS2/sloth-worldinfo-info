@@ -636,6 +636,18 @@ body:has(> .stwii--trigger) > .sloth_wii--trigger { left: 1.85em; }
   .sloth_wii-report-table th,.sloth_wii-report-table td {padding:5px 4px;}
 }
 
+/* Numbered date titles use a single line unless explicitly split. */
+.sloth_wii--list-panel:not(.sloth_wii--split-date-title) .sloth_wii--actionable > .sloth_wii--title:has(> .sloth_wii--title-meta) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sloth_wii--list-panel.sloth_wii--split-date-title .sloth_wii--title-meta {
+  display: block; font-size: .8em; line-height: 1.2; opacity: .78;
+}
+.sloth_wii--list-panel.sloth_wii--split-date-title .sloth_wii--title-separator { display: none; }
+.sloth_wii--list-panel.sloth_wii--split-date-title .sloth_wii--title-name { display: block; }
+
 /* Compact mobile lore list only; the desktop list and other panels retain their layout. */
 @media (max-width: 600px) {
   .sloth_wii--list-panel { line-height: 1.25; padding: .4em; }
@@ -650,11 +662,6 @@ body:has(> .stwii--trigger) > .sloth_wii--trigger { left: 1.85em; }
   .sloth_wii--list-panel .sloth_wii--actionable > .sloth_wii--title {
     word-break: keep-all; overflow-wrap: anywhere;
   }
-  .sloth_wii--list-panel .sloth_wii--title-meta {
-    display: block; font-size: .8em; line-height: 1.2; opacity: .78;
-  }
-  .sloth_wii--list-panel .sloth_wii--title-separator { display: none; }
-  .sloth_wii--list-panel .sloth_wii--title-name { display: block; }
 }
 
 

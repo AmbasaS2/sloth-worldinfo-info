@@ -422,3 +422,15 @@
 .sloth_wii--trigger:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 body:has(> .stwii--trigger) > .sloth_wii--trigger { left: 1.85em; }
+
+/* Numbered date titles use a single line unless explicitly split. */
+.sloth_wii--list-panel:not(.sloth_wii--split-date-title) .sloth_wii--actionable > .sloth_wii--title:has(> .sloth_wii--title-meta) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sloth_wii--list-panel.sloth_wii--split-date-title .sloth_wii--title-meta {
+  display: block; font-size: .8em; line-height: 1.2; opacity: .78;
+}
+.sloth_wii--list-panel.sloth_wii--split-date-title .sloth_wii--title-separator { display: none; }
+.sloth_wii--list-panel.sloth_wii--split-date-title .sloth_wii--title-name { display: block; }

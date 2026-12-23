@@ -24,7 +24,7 @@ function harness({withJobs=false,withName=true}={}){
         removeProperty(name){delete this[name];}}};
     const ctx={trigger,panel,currentEntryList:[{uid:1}],panelNeedsRender:false,bookDockRow:{},dragRow:{},settingsDrawer:null,sloth_wii:{},extension_settings:{sloth_wii:{triggerPos:{left:12,top:33}}},
         document:{body,getElementById(id){return id==='extensionTopBar'?(available?bar:null):id==='sloth_mb-jobs-topbar'?(withJobs?jobs:null):id==='extensionTopBarChatName'?(withName?name:null):id==='extensionTopBarCloseChat'?close:null;}},
-        setConfigPanelOpen(open){assert.equal(open,false);closed++;},releaseListTitleSession(){released++;},
+        setConfigPanelOpen(open){assert.equal(open,false);closed++;},setListPanelOpen(open){assert.equal(open,false);panel.classList.remove('sloth_wii--isActive');released++;},
         cancelGesture(){cancelled++;},keepTriggerVisible(){},STLOTopBar:{sync(){notified++;}}};
     const start=source.indexOf('    function syncBookDock(){');
     const end=source.indexOf('    // One coalesced reposition',start);
